@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF8F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 약속">
+<title>오늘의 약속</title>
+<style>
+  /* ---------- base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #FAF8F5;
+    --card: #FFFFFF;
+    --ink: #1C1B19;
+    --ink-2: #6B655D;
+    --ink-3: #A9A29A;
+    --line: #EFECE6;
+    --green: #34C759;
+    --green-deep: #22933F;
+    --orange: #FF8A00;
+    --radius: 26px;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    padding: max(26px, env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+    color: var(--ink);
+    font-family: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont,
+                 "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    background:
+      radial-gradient(130% 95% at 106% -8%, #FBF1E3 0%, rgba(251, 241, 227, 0) 56%),
+      radial-gradient(95% 75% at -12% 4%, #F6F0E7 0%, rgba(246, 240, 231, 0) 60%),
+      var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  body.locked { overflow: hidden; }
+
+  .app {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  /* ---------- card ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(120, 100, 70, 0.05);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 34px rgba(92, 76, 52, 0.075), 0 1px 2px rgba(92, 76, 52, 0.04);
+    overflow: hidden;
+  }
+
+  .card-head {
+    padding: 24px 24px 10px;
+  }
+
+  .head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+
+  .pill {
+    flex: none;
+    padding: 6px 13px 7px;
+    border-radius: 999px;
+    background: #F3F0EA;
+    color: #5C574F;
+    font-size: 13.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .pill.all {
+    background: #E8F8EC;
+    color: var(--green-deep);
+  }
+
+  .head-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+    min-height: 30px;
+  }
+
+  .date {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edit-btn {
+    flex: none;
+    padding: 5px 9px;
+    margin-right: -9px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--ink-3);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .edit-btn:active { background: #F5F2EC; }
+  .edit-btn[aria-pressed="true"] { color: var(--green-deep); background: #EDF9F0; }
+
+  /* ---------- list ---------- */
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 2px 12px 2px;
+  }
+
+  .item {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .item + .item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 66px;
+    right: 24px;
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  .row {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 8px 15px 12px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.18s ease;
+  }
+
+  .row:hover { background: #FCFBF8; }
+  .row:active { background: #F8F6F1; }
+  .row:focus-visible { outline: 2px solid rgba(52, 199, 89, 0.5); outline-offset: -2px; }
+
+  .check {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.7px solid #D8D3CA;
+    background: #FFFFFF;
+    display: grid;
+    place-items: center;
+    transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .check svg {
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .is-done .check {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 4px 12px rgba(52, 199, 89, 0.28);
+  }
+
+  .is-done .check svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+  }
+
+  .name {
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    word-break: break-word;
+    transition: color 0.25s ease, text-decoration-color 0.25s ease;
+  }
+
+  .is-done .name {
+    color: var(--ink-3);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: #C3BDB4;
+  }
+
+  .mins {
+    margin-left: 5px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.25s ease;
+  }
+
+  .is-done .mins { color: #C0BAB1; }
+
+  .is-done .note {
+    color: #C6C0B7;
+    text-decoration: none;
+  }
+
+  .note {
+    display: block;
+    margin-top: 3px;
+    font-size: 12.5px;
+    font-weight: 450;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .streak {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 0 2px 6px;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--orange);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .streak .flame {
+    font-size: 13.5px;
+    line-height: 1;
+    filter: saturate(1.05);
+  }
+
+  /* delete button (edit mode only) */
+  .del {
+    flex: none;
+    width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #A79886;
+    opacity: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: width 0.24s ease, opacity 0.18s ease;
+  }
+
+  .del svg { width: 17px; height: 17px; }
+
+  .app.editing .del {
+    width: 38px;
+    opacity: 1;
+  }
+
+  .app.editing .item + .item::before { right: 34px; }
+
+  .empty {
+    padding: 30px 24px 26px;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--ink-3);
+  }
+
+  /* ---------- add button ---------- */
+  .add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    margin-top: 6px;
+    padding: 17px 24px 18px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #8D867C;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .add:hover { background: #FCFBF8; }
+  .add:active { background: #F7F4EE; }
+
+  .add .plus {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1;
+    color: #B4ADA3;
+  }
+
+  /* ---------- footer ---------- */
+  .foot {
+    margin: 18px 10px 0;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.7;
+    letter-spacing: -0.01em;
+    color: #B2ACA3;
+  }
+
+  /* ---------- sheet ---------- */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(38, 30, 20, 0.28);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s linear 0s;
+  }
+
+  .sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 30;
+    width: min(440px, 100%);
+    padding: 8px 22px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0;
+    background: #FFFFFF;
+    box-shadow: 0 -12px 44px rgba(60, 45, 25, 0.18);
+    transform: translate(-50%, 110%);
+    visibility: hidden;
+    transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.36s;
+  }
+
+  .sheet.open {
+    transform: translate(-50%, 0);
+    visibility: visible;
+    transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s;
+  }
+
+  .grab {
+    width: 38px;
+    height: 5px;
+    margin: 6px auto 12px;
+    border-radius: 3px;
+    background: #E9E4DB;
+  }
+
+  .sheet h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .field { margin-bottom: 12px; }
+
+  .field label {
+    display: block;
+    margin: 0 0 6px 3px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+  }
+
+  .opt {
+    font-weight: 500;
+    color: #BFB9B0;
+  }
+
+  .field input {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    background: #F7F4EF;
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .field input::placeholder { color: #BDB7AE; }
+
+  .field input:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: #DCD5C9;
+    box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.1);
+  }
+
+  .field input.bad {
+    border-color: #E88B7C;
+    background: #FFF7F5;
+  }
+
+  .input-wrap { position: relative; }
+
+  .input-wrap input { padding-right: 40px; }
+
+  .unit {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  /* hide number spinners */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  .hint {
+    margin: -4px 3px 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #D2695A;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .btn {
+    flex: 1 1 0;
+    height: 50px;
+    border: 0;
+    border-radius: 16px;
+    font: inherit;
+    font-size: 15.5px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, background 0.18s ease, opacity 0.18s ease;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn.ghost {
+    flex: 0 0 34%;
+    background: #F4F1EC;
+    color: #6F695F;
+  }
+
+  .btn.primary {
+    background: var(--green);
+    color: #FFFFFF;
+    box-shadow: 0 8px 18px rgba(52, 199, 89, 0.28);
+  }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100% - 32px);
+    padding: 12px 14px 12px 16px;
+    border-radius: 14px;
+    background: #2B2620;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    box-shadow: 0 14px 34px rgba(40, 28, 12, 0.28);
+    transform: translate(-50%, 18px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0s linear 0.24s;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0s linear 0s;
+  }
+
+  .toast span { flex: 1 1 auto; }
+
+  .toast button {
+    flex: none;
+    padding: 2px 2px;
+    border: 0;
+    background: none;
+    color: #7EE39A;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ---------- motion ---------- */
+  @keyframes pop {
+    0%   { transform: scale(0.84); }
+    55%  { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .item.pop .check { animation: pop 0.34s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .item.rise { animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* ---------- wider screens ---------- */
+  @media (min-width: 600px) {
+    body { align-items: center; padding-top: 40px; padding-bottom: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <main>
+    <section class="card" aria-labelledby="title">
+      <header class="card-head">
+        <div class="head-row">
+          <h1 id="title">오늘의 약속</h1>
+          <span class="pill" id="pill" aria-live="polite">0/0</span>
+        </div>
+        <div class="head-sub">
+          <span class="date" id="dateLabel"></span>
+          <button type="button" class="edit-btn" id="editBtn" aria-pressed="false">편집</button>
+        </div>
+      </header>
+
+      <ul class="list" id="list"></ul>
+      <div class="empty" id="empty" hidden>아직 약속이 없어요<br>아래에서 첫 약속을 추가해 보세요</div>
+
+      <button type="button" class="add" id="addBtn"><span class="plus" aria-hidden="true">+</span> 약속 추가</button>
+    </section>
+
+    <p class="foot">매일 자정에 체크가 새로 시작돼요 · 브라우저에 자동 저장</p>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<form class="sheet" id="sheet" novalidate aria-hidden="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <h2 id="sheetTitle">약속 추가</h2>
+
+  <div class="field">
+    <label for="fName">약속 이름</label>
+    <input id="fName" type="text" maxlength="24" placeholder="예: 영어 단어 10분" autocomplete="off" enterkeyhint="done">
+  </div>
+
+  <div class="field">
+    <label for="fMin">시간 <span class="opt">(선택)</span></label>
+    <div class="input-wrap">
+      <input id="fMin" type="number" inputmode="numeric" min="1" max="999" placeholder="10" autocomplete="off">
+      <span class="unit">분</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="fNote">메모 <span class="opt">(선택)</span></label>
+    <input id="fNote" type="text" maxlength="40" placeholder="예: 자기 전에 하기" autocomplete="off" enterkeyhint="done">
+  </div>
+
+  <p class="hint" id="hint" hidden>약속 이름을 적어 주세요</p>
+
+  <div class="actions">
+    <button type="button" class="btn ghost" id="cancelBtn">취소</button>
+    <button type="submit" class="btn primary" id="saveBtn">저장</button>
+  </div>
+</form>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" id="undoBtn" hidden>실행 취소</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= model (pure) ================= */
+  // <model>
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function isoDate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function todayISO() { return isoDate(new Date()); }
+
+  function parseISO(s) {
+    var p = s.split('-');
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+
+  function shiftISO(s, days) {
+    var d = parseISO(s);
+    d.setDate(d.getDate() + days);
+    return isoDate(d);
+  }
+
+  // 연속 일수: 오늘 했으면 오늘부터, 아직이면 어제부터 거꾸로 이어진 날을 센다.
+  function streak(dates, today) {
+    var set = {};
+    var list = dates || [];
+    for (var i = 0; i < list.length; i++) set[list[i]] = true;
+    var cur = set[today] ? today : shiftISO(today, -1);
+    var n = 0;
+    while (set[cur]) {
+      n++;
+      cur = shiftISO(cur, -1);
+    }
+    return n;
+  }
+
+  function pruneDates(dates, today) {
+    var floor = shiftISO(today, -400);
+    var out = [];
+    for (var i = 0; i < dates.length; i++) {
+      var d = dates[i];
+      if (d >= floor && d <= today && out.indexOf(d) < 0) out.push(d);
+    }
+    return out;
+  }
+
+  // 오늘 체크 토글: 오늘 날짜를 더하거나 빼기만 하므로 취소가 정확히 되돌아간다.
+  function toggleToday(dates, today) {
+    var copy = (dates || []).slice();
+    var i = copy.indexOf(today);
+    if (i >= 0) copy.splice(i, 1);
+    else copy.push(today);
+    return pruneDates(copy, today);
+  }
+  // </model>
+
+  /* ================= elements ================= */
+  var appEl = document.getElementById('app');
+  var listEl = document.getElementById('list');
+  var emptyEl = document.getElementById('empty');
+  var pillEl = document.getElementById('pill');
+  var dateEl = document.getElementById('dateLabel');
+  var editBtn = document.getElementById('editBtn');
+  var addBtn = document.getElementById('addBtn');
+
+  var backdrop = document.getElementById('backdrop');
+  var sheet = document.getElementById('sheet');
+  var sheetTitle = document.getElementById('sheetTitle');
+  var fName = document.getElementById('fName');
+  var fMin = document.getElementById('fMin');
+  var fNote = document.getElementById('fNote');
+  var hintEl = document.getElementById('hint');
+  var cancelBtn = document.getElementById('cancelBtn');
+  var saveBtn = document.getElementById('saveBtn');
+
+  var toastEl = document.getElementById('toast');
+  var toastMsg = document.getElementById('toastMsg');
+  var undoBtn = document.getElementById('undoBtn');
+
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.7l4.1 4.1L18.8 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5.6h4V7M8 7l.8 11.3A1.7 1.7 0 0 0 10.5 20h3a1.7 1.7 0 0 0 1.7-1.7L16 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ================= storage ================= */
+  var KEY = 'todayPromises.v1';
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var DEFAULTS = [
+    { name: '중국어', minutes: 10 },
+    { name: '수학', minutes: 10 },
+    { name: '경제 공부', minutes: 10 },
+    { name: '운동', minutes: 30 }
+  ];
+
+  var state = null;
+  var editing = false;
+  var firstRender = true;
+  var popId = null;
+  var editingId = null;
+  var warnedStorage = false;
+  var toastTimer = null;
+  var undoAction = null;
+
+  function uid() {
+    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function seed() {
+    var items = [];
+    for (var i = 0; i < DEFAULTS.length; i++) {
+      items.push({
+        id: uid(),
+        name: DEFAULTS[i].name,
+        minutes: DEFAULTS[i].minutes,
+        note: '',
+        doneDates: []
+      });
+    }
+    return { v: 1, date: todayISO(), items: items };
+  }
+
+  function normalize(raw) {
+    var out = { v: 1, date: todayISO(), items: [] };
+    if (!raw || !Array.isArray(raw.items)) return out;
+    for (var i = 0; i < raw.items.length; i++) {
+      var it = raw.items[i];
+      if (!it || typeof it.name !== 'string') continue;
+      var name = it.name.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 24);
+      if (!name) continue;
+      var minutes = it.minutes;
+      if (typeof minutes !== 'number' || !isFinite(minutes) || minutes < 1) minutes = null;
+      else minutes = Math.min(999, Math.round(minutes));
+      var dates = [];
+      if (Array.isArray(it.doneDates)) {
+        for (var j = 0; j < it.doneDates.length; j++) {
+          var d = it.doneDates[j];
+          if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && dates.indexOf(d) < 0) dates.push(d);
+        }
+      }
+      out.items.push({
+        id: (typeof it.id === 'string' && it.id) ? it.id : uid(),
+        name: name,
+        minutes: minutes,
+        note: typeof it.note === 'string' ? it.note.slice(0, 40) : '',
+        doneDates: dates
+      });
+    }
+    return out;
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    var parsed = null;
+    if (raw) {
+      try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+    }
+    if (!parsed || !Array.isArray(parsed.items)) return seed();
+    return normalize(parsed);
+  }
+
+  function save() {
+    state.date = todayISO();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      if (!warnedStorage) {
+        warnedStorage = true;
+        toast('브라우저 자동 저장이 막혀 있어요', null, null);
+      }
+    }
+  }
+
+  /* ================= helpers ================= */
+  function formatDate(iso) {
+    var d = parseISO(iso);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAYS[d.getDay()] + '요일';
+  }
+
+  function findItem(id) {
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id === id) return state.items[i];
+    }
+    return null;
+  }
+
+  function isDoneToday(item, today) {
+    return item.doneDates.indexOf(today) >= 0;
+  }
+
+  /* ================= toast ================= */
+  function hideToast() {
+    toastEl.classList.remove('show');
+    undoAction = null;
+  }
+
+  function toast(msg, actionLabel, action) {
+    toastMsg.textContent = msg;
+    if (actionLabel) {
+      undoBtn.hidden = false;
+      undoBtn.textContent = actionLabel;
+      undoAction = action;
+    } else {
+      undoBtn.hidden = true;
+      undoAction = null;
+    }
+    clearTimeout(toastTimer);
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(hideToast, 4500);
+  }
+
+  undoBtn.addEventListener('click', function () {
+    var action = undoAction;
+    clearTimeout(toastTimer);
+    hideToast();
+    if (typeof action === 'function') action();
+  });
+
+  /* ================= render ================= */
+  function render() {
+    var today = todayISO();
+    var total = state.items.length;
+
+    if (total === 0) editing = false;
+
+    dateEl.textContent = formatDate(today);
+
+    var done = 0;
+    for (var i = 0; i < total; i++) {
+      if (isDoneToday(state.items[i], today)) done++;
+    }
+
+    if (total > 0) {
+      pillEl.hidden = false;
+      pillEl.textContent = done + '/' + total;
+      pillEl.classList.toggle('all', done === total);
+    } else {
+      pillEl.hidden = true;
+      pillEl.classList.remove('all');
+    }
+
+    listEl.textContent = '';
+    emptyEl.hidden = total > 0;
+    editBtn.hidden = total === 0;
+
+    for (var k = 0; k < total; k++) {
+      listEl.appendChild(buildRow(state.items[k], k, today));
+    }
+
+    appEl.classList.toggle('editing', editing);
+    editBtn.textContent = editing ? '완료' : '편집';
+    editBtn.setAttribute('aria-pressed', editing ? 'true' : 'false');
+
+    firstRender = false;
+    popId = null;
+  }
+
+  function buildRow(item, index, today) {
+    var done = isDoneToday(item, today);
+    var li = document.createElement('li');
+    li.className = 'item' + (done ? ' is-done' : '');
+    li.setAttribute('data-id', item.id);
+    if (firstRender) {
+      li.className += ' rise';
+      li.style.animationDelay = (index * 45) + 'ms';
+    }
+    if (popId === item.id) li.className += ' pop';
+
+    var label = item.name + (item.minutes ? ' ' + item.minutes + '분' : '');
+
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'row';
+    if (editing) {
+      row.setAttribute('aria-label', label + ' 수정');
+    } else {
+      row.setAttribute('role', 'checkbox');
+      row.setAttribute('aria-checked', done ? 'true' : 'false');
+      row.setAttribute('aria-label', label + (done ? ', 완료' : ', 미완료'));
+    }
+    row.addEventListener('click', function () { onRowTap(item.id); });
+
+    var check = document.createElement('span');
+    check.className = 'check';
+    check.innerHTML = CHECK_SVG;
+
+    var body = document.createElement('span');
+    body.className = 'body';
+
+    var name = document.createElement('span');
+    name.className = 'name';
+    name.appendChild(document.createTextNode(item.name));
+    if (item.minutes) {
+      var mins = document.createElement('span');
+      mins.className = 'mins';
+      mins.textContent = item.minutes + '분';
+      name.appendChild(mins);
+    }
+    body.appendChild(name);
+
+    if (item.note) {
+      var note = document.createElement('span');
+      note.className = 'note';
+      note.textContent = item.note;
+      body.appendChild(note);
+    }
+
+    row.appendChild(check);
+    row.appendChild(body);
+
+    var n = streak(item.doneDates, today);
+    if (n > 0) {
+      var st = document.createElement('span');
+      st.className = 'streak';
+      st.title = n + '일 연속';
+      var flame = document.createElement('span');
+      flame.className = 'flame';
+      flame.textContent = '🔥';
+      st.appendChild(flame);
+      st.appendChild(document.createTextNode(n + '일째'));
+      row.appendChild(st);
+    }
+
+    li.appendChild(row);
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del';
+    del.innerHTML = TRASH_SVG;
+    del.setAttribute('aria-label', label + ' 삭제');
+    del.tabIndex = editing ? 0 : -1;
+    del.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      deleteItem(item.id);
+    });
+    li.appendChild(del);
+
+    return li;
+  }
+
+  /* ================= actions ================= */
+  function ensureToday() {
+    var t = todayISO();
+    if (state.date !== t) {
+      state.date = t;
+      save();
+      render();
+    }
+  }
+
+  function onRowTap(id) {
+    if (editing) {
+      openSheet(id);
+      return;
+    }
+    var item = findItem(id);
+    if (!item) return;
+
+    var today = todayISO();
+    if (state.date !== today) state.date = today;
+    var wasDone = isDoneToday(item, today);
+
+    item.doneDates = toggleToday(item.doneDates, today);
+
+    var total = state.items.length;
+    var done = 0;
+    for (var i = 0; i < total; i++) {
+      if (isDoneToday(state.items[i], today)) done++;
+    }
+
+    popId = id;
+    save();
+    render();
+
+    if (!wasDone && total > 0 && done === total) {
+      toast('오늘 약속을 모두 지켰어요 🎉', null, null);
+    }
+  }
+
+  function deleteItem(id) {
+    var idx = -1;
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id === id) { idx = i; break; }
+    }
+    if (idx < 0) return;
+
+    var removed = state.items[idx];
+    state.items.splice(idx, 1);
+    save();
+    render();
+
+    toast('약속을 삭제했어요', '실행 취소', function () {
+      var at = Math.min(idx, state.items.length);
+      state.items.splice(at, 0, removed);
+      save();
+      render();
+    });
+  }
+
+  /* ================= sheet ================= */
+  function openSheet(id) {
+    var item = null;
+    if (id) {
+      item = findItem(id);
+      if (!item) return;
+    }
+    editingId = item ? item.id : null;
+    sheetTitle.textContent = item ? '약속 수정' : '약속 추가';
+    saveBtn.textContent = item ? '수정' : '저장';
+    fName.value = item ? item.name : '';
+    fMin.value = (item && item.minutes) ? String(item.minutes) : '';
+    fNote.value = item ? (item.note || '') : '';
+    fName.classList.remove('bad');
+    hintEl.hidden = true;
+
+    backdrop.classList.add('open');
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+
+    setTimeout(function () { fName.focus(); }, 320);
+  }
+
+  function closeSheet() {
+    backdrop.classList.remove('open');
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+    editingId = null;
+  }
+
+  function sheetIsOpen() {
+    return sheet.classList.contains('open');
+  }
+
+  addBtn.addEventListener('click', function () { openSheet(null); });
+  cancelBtn.addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+
+  editBtn.addEventListener('click', function () {
+    editing = !editing;
+    render();
+  });
+
+  fName.addEventListener('input', function () {
+    if (fName.value.trim()) {
+      fName.classList.remove('bad');
+      hintEl.hidden = true;
+    }
+  });
+
+  sheet.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+
+    var name = fName.value.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 24);
+    if (!name) {
+      fName.classList.add('bad');
+      hintEl.hidden = false;
+      fName.focus();
+      return;
+    }
+
+    var minutes = parseInt(fMin.value, 10);
+    if (isNaN(minutes) || minutes < 1) minutes = null;
+    if (minutes !== null && minutes > 999) minutes = 999;
+
+    var note = fNote.value.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 40);
+
+    if (editingId) {
+      var item = findItem(editingId);
+      if (item) {
+        item.name = name;
+        item.minutes = minutes;
+        item.note = note;
+      }
+    } else {
+      state.items.push({
+        id: uid(),
+        name: name,
+        minutes: minutes,
+        note: note,
+        doneDates: []
+      });
+    }
+
+    save();
+    render();
+    closeSheet();
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && sheetIsOpen()) closeSheet();
+  });
+
+  /* ================= day rollover ================= */
+  setInterval(ensureToday, 15000);
+  window.addEventListener('focus', ensureToday);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) ensureToday();
+  });
+
+  /* ================= start ================= */
+  state = load();
+  state.date = todayISO();
+  render();
+  save();
+})();
+</script>
+</body>
+</html>
